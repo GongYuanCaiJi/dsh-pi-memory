@@ -14,35 +14,7 @@ permissions:
   contents: read
 
 jobs:
-  # GitHub 文件：被 paths 跳過的 workflow 會讓必過檢查停在 Pending 而擋住合併，所以 workflow 每張 PR 都跑，
-  # 由這個工作判斷有沒有動到相關檔案；沒動到，下面的工作被跳過（跳過算通過）。
-  changes:
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
-    permissions:
-      contents: read
-      pull-requests: read
-    outputs:
-      relevant: ${{ steps.filter.outputs.relevant }}
-    steps:
-      # push 事件的比對靠本機 git，需要 checkout；pull_request 事件 dorny 直接問 GitHub API
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        if: github.event_name != 'pull_request'
-        with:
-          persist-credentials: false
-      - uses: dorny/paths-filter@ceb8a2b8f2d89434be7ff52d3de7ec3738c5cc9d # v4.0.3
-        id: filter
-        with:
-          filters: |
-            relevant:
-            - 'index.js'
-            - 'package.json'
-            - 'package-lock.json'
-            - 'test/qmd-cache.test.js'
-            - '.github/workflows/windows-qmd-smoke.yml'
   windows-qmd-smoke:
-    needs: changes
-    if: github.event_name != 'pull_request' || needs.changes.outputs.relevant == 'true'
     name: windows-qmd-smoke
     runs-on: windows-latest
     env:
